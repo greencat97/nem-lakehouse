@@ -1,8 +1,8 @@
-# <project-name>
+# <nem-lakehouse>
 
 <One-sentence pitch: what it does, for whom, and the headline result with a number.>
 
-![CI](https://github.com/greencat97/<project-name>/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/greencat97/<nem-lakehouse>/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -15,7 +15,7 @@
 <Mermaid diagram + link to docs/architecture.md>
 
 ## Quickstart
-    git clone https://github.com/greencat97/<project-name> && cd <project-name>
+    git clone https://github.com/greencat97/<nem-lakehouse> && cd <nem-lakehouse>
     make setup
     make demo
 
