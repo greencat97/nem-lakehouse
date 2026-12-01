@@ -7,7 +7,9 @@ authors = [
     { name = "greencat97", email = "154252341+greencat97@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+]
 
 [project.scripts]
 nem-lakehouse = "nem_lakehouse:main"
