@@ -1,13 +1,24 @@
-"""List and download AEMO NEMWeb dispatch (DISPATCHIS) archive files."""
+"""List, download and parse AEMO NEMWeb dispatch (DISPATCHIS) archive files."""
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+import csv
+import io
+import zipfile
+from collections.abc import Iterator
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Literal
 
 import httpx
+from pydantic import BaseModel, ConfigDict, field_validator
 
 ARCHIVE_URL = "https://nemweb.com.au/Reports/Archive/DispatchIS_Reports/"
+MARKET_TIME_FORMAT = "%Y/%m/%d %H:%M:%S"
+Region = Literal["NSW1", "QLD1", "SA1", "TAS1", "VIC1"]
+
+
+# --------------------------------------------------------------------------- listing & download
 
 
 def archive_url(day: date) -> str:
@@ -49,3 +60,71 @@ def download(url: str, dest_dir: Path, client: httpx.Client | None = None) -> Pa
         if owns_client:
             http.close()
     return dest
+
+
+# --------------------------------------------------------------------------- parsing
+
+
+class DispatchPrice(BaseModel):
+    """One row of the AEMO DISPATCH PRICE table.
+
+    settlementdate is the END of the 5-minute interval, in market time (AEST, UTC+10),
+    stored naive exactly as published. Conversion to UTC happens in dbt staging.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    settlementdate: datetime
+    regionid: Region
+    intervention: int
+    rrp: float
+    price_status: str | None = None
+
+    @field_validator("settlementdate", mode="before")
+    @classmethod
+    def _parse_market_time(cls, value: object) -> object:
+        if isinstance(value, str):
+            return datetime.strptime(value, MARKET_TIME_FORMAT)
+        return value
+
+
+def iter_csv_texts(path: Path) -> Iterator[tuple[str, str]]:
+    """Yield (name, text) for every CSV in a zip, opening zips nested inside zips."""
+
+    def _walk(zf: zipfile.ZipFile) -> Iterator[tuple[str, str]]:
+        for name in zf.namelist():
+            data = zf.read(name)
+            if name.lower().endswith(".zip"):
+                with zipfile.ZipFile(io.BytesIO(data)) as inner:
+                    yield from _walk(inner)
+            elif name.lower().endswith(".csv"):
+                yield name, data.decode("utf-8")
+
+    with zipfile.ZipFile(path) as zf:
+        yield from _walk(zf)
+
+
+def parse_dispatch_price(path: Path) -> list[DispatchPrice]:
+    """Parse every DISPATCH PRICE row in an AEMO zip into validated records.
+
+    Column names come from the file's own I (header) row, so new AEMO columns don't break
+    parsing. Raises ValueError naming the file and line if a row is malformed, including a
+    row whose field count doesn't match its header.
+    """
+    records: list[DispatchPrice] = []
+    for csv_name, text in iter_csv_texts(path):
+        header: list[str] | None = None
+        for line_no, row in enumerate(csv.reader(io.StringIO(text)), start=1):
+            if len(row) < 4 or row[1] != "DISPATCH" or row[2] != "PRICE":
+                continue
+            if row[0] == "I":
+                header = [column.lower() for column in row[4:]]
+            elif row[0] == "D":
+                if header is None:
+                    raise ValueError(f"{csv_name}:{line_no}: data row before header row")
+                try:
+                    fields = dict(zip(header, row[4:], strict=True))
+                    records.append(DispatchPrice.model_validate(fields))
+                except ValueError as exc:
+                    raise ValueError(f"{csv_name}:{line_no}: invalid DISPATCH PRICE row") from exc
+    return records
