@@ -1,0 +1,40 @@
+version: 2
+
+seeds:
+  - name: market_price_settings
+    description: >
+      NEM market price cap and floor by financial year (AEMC schedule of reliability settings),
+      plus this project's price spike threshold. Add a row before each new financial year.
+    config:
+      column_types:
+        financial_year: varchar
+        valid_from_date: date
+        valid_to_date: date
+        market_price_cap_aud_per_mwh: double
+        market_floor_price_aud_per_mwh: double
+        spike_threshold_aud_per_mwh: double
+    columns:
+      - name: financial_year
+        description: Australian financial year, e.g. 2026-27 (1 July to 30 June).
+        data_tests: [unique, not_null]
+      - name: valid_from_date
+        description: First market date the settings apply to.
+      - name: valid_to_date
+        description: Last market date the settings apply to.
+      - name: market_price_cap_aud_per_mwh
+        description: Market price cap (MPC) in AUD per MWh.
+      - name: market_floor_price_aud_per_mwh
+        description: Market floor price in AUD per MWh.
+      - name: spike_threshold_aud_per_mwh
+        description: Price above which a 5-minute interval counts as a spike (project setting, not AEMC).
+
+  - name: nem_regions
+    description: The five NEM price regions with their names and states.
+    columns:
+      - name: region_id
+        description: NEM region code, e.g. VIC1.
+        data_tests: [unique, not_null]
+      - name: region_name
+        description: Full region name.
+      - name: state
+        description: State abbreviation.
