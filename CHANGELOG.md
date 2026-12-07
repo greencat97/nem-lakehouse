@@ -12,3 +12,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - dbt Core 1.x project in `dbt/` (dbt-duckdb profile with warehouse path from `NEM_WAREHOUSE_PATH`, schemas staging/intermediate/marts/seeds) and `make dbt-debug` / `make dbt-build`
 
 - dbt Core 1.x project in `dbt/` (dbt-duckdb profile with warehouse path from `NEM_WAREHOUSE_PATH`, schemas staging/intermediate/marts/seeds) and `make dbt-debug` / `make dbt-build`
+
+- dbt sources with data-time freshness checks and staging models `stg_aemo__dispatch_price` (AEST interval-end → UTC start/end) and `stg_openmeteo__weather_hourly`

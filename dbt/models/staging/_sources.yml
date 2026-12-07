@@ -1,0 +1,46 @@
+version: 2
+
+sources:
+  - name: aemo
+    description: AEMO NEMWeb dispatch reports, loaded append-only by nem_lakehouse.ingest.
+    schema: raw
+    config:
+      loaded_at_field: "settlementdate - interval 10 hour"
+      freshness:
+        warn_after: {count: 2, period: day}
+        error_after: {count: 3, period: day}
+    tables:
+      - name: dispatch_price
+        identifier: aemo__dispatch_price
+        description: >
+          One row per region per 5-minute dispatch interval per intervention flag, from the
+          DISPATCH,PRICE table. settlementdate is the interval END in market time (AEST, UTC+10).
+        columns:
+          - name: settlementdate
+            description: End of the 5-minute interval, market time (AEST), as published.
+          - name: regionid
+            description: NEM region code, e.g. VIC1.
+          - name: intervention
+            description: 1 if the row is an intervention pricing run, else 0.
+          - name: rrp
+            description: Regional reference price in $/MWh, excluding GST; can be negative.
+          - name: price_status
+            description: AEMO price status, e.g. FIRM.
+
+  - name: openmeteo
+    description: Open-Meteo historical archive, hourly, requested in UTC; recent hours are revised in place.
+    schema: raw
+    config:
+      loaded_at_field: time_utc
+      freshness:
+        warn_after: {count: 1, period: day}
+        error_after: {count: 2, period: day}
+    tables:
+      - name: weather_hourly
+        identifier: openmeteo__weather_hourly
+        description: One row per location per hour of weather.
+        columns:
+          - name: location
+            description: Our name for the point, e.g. melbourne.
+          - name: time_utc
+            description: The hour the values describe, UTC.
