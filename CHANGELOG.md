@@ -5,4 +5,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 ### Added
+- Open-Meteo hourly weather ingest for Melbourne into `raw.openmeteo__weather_hourly`, loaded in month-sized UTC requests; provisional recent hours are updated in place on re-run
+- `--source aemo|weather|all` option for `make ingest` (default `all`)
 - Initial project structure.
