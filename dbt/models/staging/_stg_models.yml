@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_aemo__dispatch_price
+    description: >
+      Market dispatch prices (intervention = 0 only), one row per region per 5-minute
+      interval, with timestamps converted from AEST interval-end to UTC start and end.
+    columns:
+      - name: dispatch_price_key
+        description: Natural key, region_id plus interval_end_utc (e.g. VIC1|2026-11-01T00:05).
+        data_tests: [unique, not_null]
+      - name: region_id
+        description: NEM region code, e.g. VIC1.
+        data_tests: [not_null]
+      - name: interval_start_utc
+        description: Start of the 5-minute dispatch interval, UTC.
+        data_tests: [not_null]
+      - name: interval_end_utc
+        description: End of the 5-minute dispatch interval, UTC (AEMO settlementdate minus 10 hours).
+        data_tests: [not_null]
+      - name: interval_end_market_time
+        description: The original settlementdate, interval end in AEST, kept for traceability.
+      - name: rrp_aud_per_mwh
+        description: Regional reference price in AUD per MWh, excluding GST; can be negative.
+        data_tests: [not_null]
+      - name: price_status
+        description: AEMO price status, e.g. FIRM.
+      - name: _source_file
+        description: Name of the AEMO archive file the row was loaded from.
+      - name: _loaded_at_utc
+        description: When the row was first loaded into raw, UTC.
+
+  - name: stg_openmeteo__weather_hourly
+    description: Hourly weather per location in UTC, renamed to project conventions with units in column names.
+    columns:
+      - name: weather_hour_key
+        description: Natural key, location plus observation_time_utc (e.g. melbourne|2026-11-01T00:00).
+        data_tests: [unique, not_null]
+      - name: location
+        description: Our name for the point, e.g. melbourne.
+        data_tests: [not_null]
+      - name: observation_time_utc
+        description: The hour the values describe, UTC.
+        data_tests: [not_null]
+      - name: temperature_c
+        description: Air temperature at 2 m, degrees Celsius.
+      - name: apparent_temperature_c
+        description: Feels-like temperature, degrees Celsius.
+      - name: wind_speed_kmh
+        description: Wind speed at 10 m, km/h.
+      - name: cloud_cover_pct
+        description: Total cloud cover, percent.
+      - name: _loaded_at_utc
+        description: When the row was last loaded or revised in raw, UTC.
