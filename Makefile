@@ -1,4 +1,4 @@
-.PHONY: setup lint test check
+.PHONY: setup lint test check ingest
 
 setup:
 	uv sync
@@ -13,3 +13,6 @@ test:
 	uv run pytest
 
 check: lint test
+
+ingest:
+	uv run python -m nem_lakehouse.ingest $(ARGS)
