@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: dim_region
+    description: One row per NEM price region.
+    columns:
+      - name: region_id
+        description: NEM region code, e.g. VIC1. Primary key.
+        data_tests: [unique, not_null]
+      - name: region_name
+        description: Full region name, e.g. Victoria.
+      - name: state
+        description: State abbreviation, e.g. VIC.
+
+  - name: dim_date
+    description: >
+      One row per market date (the AEST calendar date of a 5-minute interval's start),
+      covering the first to the last date in the loaded price data.
+    columns:
+      - name: market_date
+        description: Market date in AEST. Primary key.
+        data_tests: [unique, not_null]
+      - name: day_of_week
+        description: ISO day of week, 1 = Monday to 7 = Sunday.
+      - name: day_name
+        description: Day name, e.g. Monday.
+      - name: is_weekend
+        description: True on Saturday and Sunday.
+      - name: month_number
+        description: Calendar month, 1 to 12.
+      - name: financial_year
+        description: Australian financial year, e.g. 2026-27; joins to market_price_settings.
+        data_tests: [not_null]
