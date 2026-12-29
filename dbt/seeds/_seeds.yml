@@ -29,7 +29,13 @@ seeds:
         description: Price above which a 5-minute interval counts as a spike (project setting, not AEMC).
 
   - name: nem_regions
-    description: The five NEM price regions with their names and states.
+    description: The five NEM price regions with their names, states and matching weather location.
+    config:
+      column_types:
+        region_id: varchar
+        region_name: varchar
+        state: varchar
+        weather_location: varchar
     columns:
       - name: region_id
         description: NEM region code, e.g. VIC1.
@@ -38,3 +44,7 @@ seeds:
         description: Full region name.
       - name: state
         description: State abbreviation.
+      - name: weather_location
+        description: >
+          The Open-Meteo location whose weather applies to this region, e.g. melbourne for VIC1.
+          Empty where no weather is loaded yet.

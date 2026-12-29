@@ -31,3 +31,118 @@ models:
       - name: financial_year
         description: Australian financial year, e.g. 2026-27; joins to market_price_settings.
         data_tests: [not_null]
+
+  - name: fct_dispatch_price
+    description: One row per region per 5-minute dispatch interval, with a price spike flag.
+    columns:
+      - name: dispatch_price_key
+        description: Natural key, region_id plus interval_end_utc. Primary key.
+        data_tests: [unique, not_null]
+      - name: region_id
+        description: NEM region code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_id
+      - name: market_date
+        description: AEST calendar date of the interval start.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: market_date
+      - name: interval_start_utc
+        description: Start of the 5-minute interval, UTC.
+      - name: interval_end_utc
+        description: End of the 5-minute interval, UTC.
+      - name: rrp_aud_per_mwh
+        description: Regional reference price, AUD per MWh excluding GST; can be negative.
+        data_tests: [not_null]
+      - name: price_status
+        description: AEMO price status, e.g. FIRM.
+      - name: is_price_spike
+        description: True when the price is above the financial year's spike threshold ($300/MWh).
+
+  - name: fct_price_weather_hourly
+    description: >
+      One row per region per hour: price summary plus that hour's weather. Weather is loaded for
+      Melbourne only, so weather columns are filled for VIC1 and null elsewhere.
+    columns:
+      - name: price_weather_hour_key
+        description: Natural key, region_id plus hour_start_utc. Primary key.
+        data_tests: [unique, not_null]
+      - name: region_id
+        description: NEM region code.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_id
+      - name: hour_start_utc
+        description: Start of the hour, UTC.
+      - name: market_date
+        description: AEST date of the hour.
+      - name: interval_count
+        description: Number of 5-minute intervals in the hour; 12 when complete.
+      - name: mean_rrp_aud_per_mwh
+        description: Mean of the hour's 5-minute prices, AUD per MWh.
+      - name: min_rrp_aud_per_mwh
+        description: Lowest 5-minute price in the hour.
+      - name: max_rrp_aud_per_mwh
+        description: Highest 5-minute price in the hour.
+      - name: spike_interval_count
+        description: Number of the hour's intervals above the spike threshold.
+      - name: temperature_c
+        description: Air temperature at 2 m, degrees Celsius.
+      - name: apparent_temperature_c
+        description: Feels-like temperature, degrees Celsius.
+      - name: wind_speed_kmh
+        description: Wind speed at 10 m, km/h.
+      - name: cloud_cover_pct
+        description: Total cloud cover, percent.
+
+  - name: fct_price_weather_daily
+    description: >
+      One row per region per market day (AEST): daily price summary plus that day's weather at the
+      region's weather location. Weather columns are null for regions without one.
+    columns:
+      - name: price_weather_day_key
+        description: Natural key, region_id plus market_date. Primary key.
+        data_tests: [unique, not_null]
+      - name: region_id
+        description: NEM region code.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_id
+      - name: market_date
+        description: Market date, AEST.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: market_date
+      - name: interval_count
+        description: Number of 5-minute intervals in the day; 288 when complete.
+      - name: mean_rrp_aud_per_mwh
+        description: Mean 5-minute price for the day, AUD per MWh.
+      - name: min_rrp_aud_per_mwh
+        description: Lowest 5-minute price of the day.
+      - name: max_rrp_aud_per_mwh
+        description: Highest 5-minute price of the day.
+      - name: spike_interval_count
+        description: Number of intervals above the spike threshold.
+      - name: max_temperature_c
+        description: Highest hourly temperature of the AEST day, degrees Celsius.
+      - name: mean_temperature_c
+        description: Mean hourly temperature of the day.
+      - name: max_apparent_temperature_c
+        description: Highest feels-like temperature of the day.
+      - name: mean_wind_speed_kmh
+        description: Mean wind speed of the day, km/h.
+      - name: mean_cloud_cover_pct
+        description: Mean cloud cover of the day, percent.
