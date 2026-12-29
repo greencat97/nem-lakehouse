@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.venv/**/*)",
+      "Read(./uv.lock)",
+      "Read(./data/raw/**/*)",
+      "Read(./data/*.duckdb)",
+      "Read(./dbt/logs/**/*)",
+      "Read(./dbt/target/**/*)"
+    ]
+  }
+}
